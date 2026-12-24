@@ -12,7 +12,7 @@ import type {
   OperationalState,
   SelectedStructureSnapshot,
 } from './hud/types';
-import { WorldRenderer } from './render/WorldRenderer';
+import { WorldRenderer, type LightingMood } from './render/WorldRenderer';
 import {
   SAVE_STORAGE_KEY,
   loadBlueprintIntoEngine,
@@ -100,6 +100,7 @@ export default function App() {
   const [activeTool, setActiveTool] = useState<BuildTool>('SELECT');
   const [hoverStatus, setHoverStatus] = useState<HoverPlacementStatus | null>(null);
   const [activeLens, setActiveLens] = useState<DataLensMode>('STD');
+  const [lightingMood, setLightingMood] = useState<LightingMood>('DUSK');
   const [selectedSnap, setSelectedSnap] = useState<SelectedStructureSnapshot | null>(null);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(false);
@@ -143,6 +144,9 @@ export default function App() {
       onLensChange: (lens) => {
         setActiveLens(lens);
         soundRef.current?.playLensSwitch(lens);
+      },
+      onMoodChange: (mood) => {
+        setLightingMood(mood);
       },
       onPlace: () => {
         soundRef.current?.playPlace();
@@ -359,6 +363,10 @@ export default function App() {
     rendererRef.current?.clearSelection();
   }, []);
 
+  const handleToggleMood = useCallback(() => {
+    rendererRef.current?.toggleMood();
+  }, []);
+
   const handleResetCamera = useCallback(() => {
     rendererRef.current?.resetCamera();
   }, []);
@@ -416,7 +424,9 @@ export default function App() {
 
       <LensAndCameraDock
         activeLens={activeLens}
+        lightingMood={lightingMood}
         onSelectLens={handleSelectLens}
+        onToggleMood={handleToggleMood}
         onResetCamera={handleResetCamera}
       />
     </main>

@@ -152,7 +152,11 @@ export function BuildDock({ activeTool, hoverStatus, onSelectTool }: BuildDockPr
         {isPlacing && (
           <div className="absolute bottom-[calc(100%+6px)] left-1/2 flex h-[24px] -translate-x-1/2 items-center gap-2.5 rounded-[2px] border border-[#2A313C] bg-[#0D1015]/88 px-2.5">
             <span className="font-mono-tabular text-[10px] font-medium whitespace-nowrap text-[#8B949E]">
-              {isRemove ? 'CLICK: DEMOLISH (+50%) | ESC: CANCEL' : 'R: ROTATE | ESC: CANCEL'}
+              {isRemove
+                ? 'CLICK: DEMOLISH (+50%) | ESC: CANCEL'
+                : activeTool === 'CONVEYOR'
+                  ? 'DRAG: PAINT BELTS | R: ROTATE | ESC: CANCEL'
+                  : 'R: ROTATE | ESC: CANCEL'}
             </span>
             <span className="h-[10px] w-[1px] bg-[#2A313C]" />
             {isRemove ? (

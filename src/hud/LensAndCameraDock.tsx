@@ -2,7 +2,9 @@ import type { DataLensMode } from './types';
 
 interface LensAndCameraDockProps {
   activeLens: DataLensMode;
+  lightingMood: 'DUSK' | 'DAY';
   onSelectLens: (lens: DataLensMode) => void;
+  onToggleMood: () => void;
   onResetCamera: () => void;
 }
 
@@ -15,7 +17,9 @@ const LENS_MODES: ReadonlyArray<{ id: DataLensMode; label: string }> = [
 
 export function LensAndCameraDock({
   activeLens,
+  lightingMood,
   onSelectLens,
+  onToggleMood,
   onResetCamera,
 }: LensAndCameraDockProps) {
   return (
@@ -27,22 +31,28 @@ export function LensAndCameraDock({
       onContextMenu={(e) => e.stopPropagation()}
       className="fixed right-[10px] bottom-[10px] z-20 flex w-[180px] flex-col gap-1 rounded-[2px] border border-[#2A313C] bg-[#0D1015]/88 p-1.5"
     >
-      <div className="flex items-center justify-between px-0.5">
+      <div className="flex items-center justify-between gap-1 px-0.5">
         <span className="text-[10px] font-semibold tracking-[0.06em] text-[#8B949E] uppercase">
           LENS
         </span>
-        <button
-          type="button"
-          onClick={onResetCamera}
-          title="Reset camera view (F)"
-          className="font-mono-tabular flex h-[18px] cursor-pointer items-center gap-1 rounded-[2px] border border-[#2A313C] bg-transparent px-1.5 text-[9px] font-semibold text-[#8B949E] uppercase outline-none hover:border-[#4D5868] hover:text-[#E6EDF3]"
-        >
-          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true">
-            <rect x="1.5" y="1.5" width="7" height="7" />
-            <circle cx="5" cy="5" r="1.2" />
-          </svg>
-          RST F
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={onToggleMood}
+            title="Toggle Golden-Hour Dusk / Daylight (L)"
+            className="font-mono-tabular flex h-[18px] cursor-pointer items-center gap-1 rounded-[2px] border border-[#2A313C] bg-transparent px-1.5 text-[9px] font-semibold text-[#F59E0B] uppercase outline-none hover:border-[#F59E0B]"
+          >
+            {lightingMood === 'DUSK' ? 'DAY L' : 'DUSK L'}
+          </button>
+          <button
+            type="button"
+            onClick={onResetCamera}
+            title="Reset camera view (F)"
+            className="font-mono-tabular flex h-[18px] cursor-pointer items-center gap-1 rounded-[2px] border border-[#2A313C] bg-transparent px-1.5 text-[9px] font-semibold text-[#8B949E] uppercase outline-none hover:border-[#4D5868] hover:text-[#E6EDF3]"
+          >
+            RST F
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-4 gap-1">

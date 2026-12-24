@@ -29,17 +29,17 @@ User Input (Click / Drag / Keys / Inspector)
 | ZERO DOM / random |   | PCFSoftShadowMap      |   | tabular-nums only  |
 | - types.ts        |   | InstancedMesh pools   |   | - TopTelemetryBar  |
 | - powerNetwork.ts |   | CameraRig (32 deg FOV)|   | - SimClockBar      |
-| - thermalSystem.ts|   | StructureFactory      |   | - ContextualInsp.  |
-| - logisticsSys.ts |   | DataLensController    |   | - BuildDock        |
-| - contractSys.ts  |   | WorldRenderer         |   | - LensAndCamDock   |
-| - persistence.ts  |   | alpha = acc / 0.05s   |   | - LensLegend       |
-| - starterSector.ts|   +-----------------------+   +--------------------+
+| - thermalSystem.ts|   | StructureFactory      |   | - ContextualInsp.|
+| - logisticsSys.ts |   | DataLensController    |   | - BuildDock      |
+| - contractSys.ts  |   | proceduralTextures.ts |   | - LensAndCamDock |
+| - persistence.ts  |   | WorldRenderer         |   | - LensLegend     |
+| - starterSector.ts|   | alpha = acc / 0.05s   |   +------------------+
 | - simEngine.ts    |
 +-------------------+
 ```
 
 * **`src/sim/`** contains pure deterministic TypeScript runnable directly in Node under Vitest. Randomness uses a seeded `mulberry32` PRNG (`Math.random()` is forbidden).
-* **`src/render/`** performs no simulation math. Moving cargo packets render through a single `THREE.InstancedMesh` (`capacity = 1024`) interpolated between `prev` and `curr` coordinates by `alpha = accumulator / FIXED_DT`. Static structures use shared matte PBR materials; Data-Lens switching recolors in place with zero mesh rebuilds.
+* **`src/render/`** performs no simulation math. Moving cargo packets render through dual `THREE.InstancedMesh` pools (faceted `ORE` chunks and glowing `REFINED` fuel capsules, `capacity = 1024` each) interpolated between `prev` and `curr` coordinates by `alpha = accumulator / FIXED_DT`. Static structures use procedural Canvas PBR maps and baked `PMREMGenerator` reflections; Data-Lens switching recolors in place with zero mesh rebuilds.
 * **`src/audio/SoundEngine.ts`** synthesizes optional low-volume Web Audio feedback (muted by default; toggled via top-right speaker icon) with zero external audio assets.
 
 ---
@@ -108,6 +108,7 @@ T_next     = clamp(T + 0.015 * laplacian - 0.006 * (T - 22.0) + heatInject - coo
 | `R` | Rotate placement preview or selected structure |
 | `X` | Toggle Demolish (`+50%` refund) |
 | `V` / `F1` – `F4` | Cycle / set Data-Lens (`STD`, `PWR`, `TEMP`, `FLOW`) |
+| `L` | Toggle Golden-Hour Dusk / Daylight lighting mood |
 | `Esc` / Right-click | Cancel tool / Close Inspector or cheat-sheet |
 | `?` | Toggle hotkey cheat-sheet popover |
 
@@ -133,8 +134,8 @@ npm run preview    # Serve production dist/ locally
 | Unit tests (`vitest run`) | **6 test files, 17 tests passed** (5.78s wall clock) |
 | Simulation stress benchmark (`stress.test.ts`) | **336 structures, 318 moving items, 300 ticks in 624 ms (`2.080 ms/tick`)** |
 | Fixed-tick budget headroom (`20 Hz = 50 ms`) | **24.0× faster than real-time** (`~10.4 ms` sim cost for a full `5x` frame burst) |
-| Production JS bundle (`vite build`) | `842.42 kB` (`229.55 kB` gzip) |
-| Production CSS bundle | `16.31 kB` (`4.13 kB` gzip) |
+| Production JS bundle (`vite build`) | `870.35 kB` (`237.33 kB` gzip) |
+| Production CSS bundle | `16.29 kB` (`4.12 kB` gzip) |
 | Production `index.html` | `1.39 kB` (`0.68 kB` gzip) |
 | `src/sim/` external imports | **0** (zero `three`, `react`, DOM, `localStorage`, or `Math.random`) |
 

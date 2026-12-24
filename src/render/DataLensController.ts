@@ -132,23 +132,28 @@ export class DataLensController {
     mode: LensMode,
     sim: SimEngine,
     structureVisuals: Map<number, StructureVisual>,
-    envMaterials: { deckMat: THREE.MeshStandardMaterial; outerMat: THREE.MeshStandardMaterial; gridMat: THREE.LineBasicMaterial },
+    envMaterials: {
+      deckMat: THREE.MeshStandardMaterial;
+      outerMat: THREE.MeshStandardMaterial;
+      gridMat: THREE.LineBasicMaterial;
+      mesaMat: THREE.MeshStandardMaterial;
+      restoreEnv: () => void;
+    },
   ): void {
     this.mode = mode;
     this.heatMesh.visible = mode === 'TEMP';
     this.flowArrowMesh.visible = mode === 'FLOW';
     this.powerZonesGroup.visible = mode === 'PWR';
 
-    // Desaturate base ground/grid instantly when any non-STD lens is active
+    // Desaturate base colorful PBR terrain & structures instantly when any non-STD lens is active
     if (mode === 'STD') {
-      envMaterials.deckMat.color.setHex(PALETTE.ground);
-      envMaterials.outerMat.color.setHex(0x13171d);
-      envMaterials.gridMat.color.setHex(PALETTE.gridLine);
+      envMaterials.restoreEnv();
       this.restoreStructureMaterials(structureVisuals);
     } else {
-      envMaterials.deckMat.color.setHex(0x1a1d21);
-      envMaterials.outerMat.color.setHex(0x141619);
-      envMaterials.gridMat.color.setHex(0x282c33);
+      envMaterials.deckMat.color.setHex(0x4c525a);
+      envMaterials.outerMat.color.setHex(0x1f2329);
+      envMaterials.gridMat.color.setHex(0x323842);
+      envMaterials.mesaMat.color.setHex(0x2d323a);
     }
 
     this.update(sim, structureVisuals, 0);
